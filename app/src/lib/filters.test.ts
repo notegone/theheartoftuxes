@@ -32,19 +32,19 @@ function f(over: Partial<FilterState>): FilterState {
 }
 
 describe('applyFilters', () => {
-  it('returns all posts when no filters are set', () => {
+  it('returns all posts (default score-desc order) when no filters are set', () => {
     expect(applyFilters(posts, f({}), null).map((p) => p.id)).toEqual([
-      'a',
-      'b',
-      'c',
       'd',
+      'a',
+      'c',
+      'b',
     ])
   })
 
   it('filters by subreddit list; empty list means all', () => {
     expect(
       applyFilters(posts, f({ subreddits: ['zen'] }), null).map((p) => p.id),
-    ).toEqual(['c', 'd'])
+    ).toEqual(['d', 'c'])
     expect(
       applyFilters(posts, f({ subreddits: [] }), null).length,
     ).toBe(4)
@@ -53,7 +53,7 @@ describe('applyFilters', () => {
   it('filters by minScore inclusively, negatives included', () => {
     expect(
       applyFilters(posts, f({ minScore: 0 }), null).map((p) => p.id),
-    ).toEqual(['a', 'c', 'd'])
+    ).toEqual(['d', 'a', 'c'])
     expect(applyFilters(posts, f({ minScore: -35 }), null).length).toBe(4)
   })
 
@@ -66,7 +66,7 @@ describe('applyFilters', () => {
   it("archived=no keeps everything except TRUE, including empty archived", () => {
     expect(
       applyFilters(posts, f({ archived: 'no' }), null).map((p) => p.id),
-    ).toEqual(['b', 'c', 'd'])
+    ).toEqual(['d', 'c', 'b'])
   })
 
   it('sorts by score descending and ascending', () => {
