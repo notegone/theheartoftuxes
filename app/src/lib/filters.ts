@@ -59,6 +59,10 @@ export function applyFilters(
       break
     case 'relevance': {
       if (relevance) {
+        // A relevance map means an active search: show only matched posts.
+        result = result.filter((p) => relevance.has(p.id))
+        sorted.length = 0
+        sorted.push(...result)
         sorted.sort((a, b) => {
           const ra = relevance.get(a.id) ?? 0
           const rb = relevance.get(b.id) ?? 0

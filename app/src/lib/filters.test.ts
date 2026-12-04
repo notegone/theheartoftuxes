@@ -89,14 +89,20 @@ describe('applyFilters', () => {
     ).toEqual(['long', 'mid', 'short'])
   })
 
-  it('sorts by relevance using the map; missing ids score 0', () => {
+  it('relevance sort shows ONLY matched posts, ordered by score', () => {
     const rel = new Map([
       ['b', 5],
       ['a', 9],
     ])
     expect(
       applyFilters(posts, f({ sort: 'relevance' }), rel).map((p) => p.id),
-    ).toEqual(['a', 'b', 'c', 'd'])
+    ).toEqual(['a', 'b'])
+  })
+
+  it('relevance sort without a map falls back to all posts', () => {
+    expect(
+      applyFilters(posts, f({ sort: 'relevance' }), null).length,
+    ).toBe(4)
   })
 
   it('keeps empty-text posts (never crashes)', () => {
