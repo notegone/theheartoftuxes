@@ -1,1 +1,67 @@
 @import 'tailwindcss';
+@import '@fontsource/newsreader/400.css';
+@import '@fontsource/newsreader/400-italic.css';
+@import '@fontsource/newsreader/500.css';
+
+/* Class-based dark mode (toggled on <html>), system preference as default. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans:
+    ui-sans-serif, system-ui, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'Newsreader', ui-serif, Georgia, serif;
+
+  /* Single accent: muted pine green, used identically everywhere. */
+  --color-accent-50: #eef3f0;
+  --color-accent-100: #d8e4dd;
+  --color-accent-600: #3f6553;
+  --color-accent-700: #33523f;
+  --color-accent-800: #2a4434;
+
+  /* Off-white / off-black only; no pure #fff or #000. */
+  --color-paper: #fafaf8;
+  --color-ink: #1c1917;
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-paper);
+}
+html.dark body {
+  background-color: #171512;
+}
+
+/* Search-term highlight: quiet amber wash, tuned per theme. */
+mark {
+  background-color: color-mix(in srgb, #d9a441 28%, transparent);
+  border-radius: 2px;
+  padding: 0 1px;
+}
+html.dark mark {
+  background-color: color-mix(in srgb, #d9a441 22%, transparent);
+  color: #f5e9cf;
+}
+
+::selection {
+  background-color: var(--color-accent-100);
+  color: var(--color-ink);
+}
+html.dark ::selection {
+  background-color: var(--color-accent-800);
+  color: #eceae5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

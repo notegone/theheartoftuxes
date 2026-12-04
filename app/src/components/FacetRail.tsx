@@ -17,23 +17,23 @@ export function FacetRail({ counts, selected, onToggle, onReset }: Props) {
           <button
             type="button"
             onClick={onReset}
-            className="text-xs text-stone-400 underline-offset-2 hover:underline"
+            className="text-xs text-stone-400 underline-offset-2 transition-colors hover:text-accent-600 hover:underline dark:hover:text-accent-100"
           >
             clear
           </button>
         )}
       </div>
-      <ul className="max-h-[60vh] space-y-0.5 overflow-y-auto pr-1">
+      <ul className="max-h-[62vh] space-y-0.5 overflow-y-auto pr-1">
         {sorted.map(([sub, count]) => {
           const active = selected.includes(sub)
           return (
             <li key={sub}>
-              <label className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 hover:bg-stone-100 dark:hover:bg-stone-800/60">
+              <label className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 transition-colors hover:bg-stone-200/60 dark:hover:bg-stone-800/60">
                 <input
                   type="checkbox"
                   checked={active}
                   onChange={() => onToggle(sub)}
-                  className="h-3.5 w-3.5 accent-stone-600"
+                  className="h-3.5 w-3.5 accent-accent-600"
                 />
                 <span
                   className={
@@ -45,7 +45,7 @@ export function FacetRail({ counts, selected, onToggle, onReset }: Props) {
                 >
                   {sub}
                 </span>
-                <span className="text-xs tabular-nums text-stone-400">
+                <span className="text-xs tabular-nums text-stone-400 dark:text-stone-500">
                   {count.toLocaleString()}
                 </span>
               </label>

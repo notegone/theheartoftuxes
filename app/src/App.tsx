@@ -7,11 +7,14 @@ import {
   facetCounts,
   type FilterState,
 } from './lib/filters'
+import { useTheme } from './lib/useTheme'
 import { Feed } from './components/Feed'
+import { FeedSkeleton } from './components/FeedSkeleton'
 import { StatsBar } from './components/StatsBar'
 import { SearchBar } from './components/SearchBar'
 import { FacetRail } from './components/FacetRail'
 import { Controls } from './components/Controls'
+import { ThemeToggle } from './components/ThemeToggle'
 import type { Post } from './lib/types'
 
 function useDebounced<T>(value: T, delay: number): T {
@@ -27,6 +30,7 @@ function App() {
   const [posts, setPosts] = useState<Post[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS)
+  const { theme, toggle } = useTheme()
 
   useEffect(() => {
     loadPosts()
@@ -49,7 +53,11 @@ function App() {
     () => ({
       ...filters,
       query: debouncedQuery,
-      sort: relevance ? 'relevance' : filters.sort === 'relevance' ? 'score-desc' : filters.sort,
+      sort: relevance
+        ? 'relevance'
+        : filters.sort === 'relevance'
+          ? 'score-desc'
+          : filters.sort,
     }),
     [filters, debouncedQuery, relevance],
   )
@@ -59,9 +67,9 @@ function App() {
     [posts, effective, relevance],
   )
 
-  const facetOptions = useMemo(() => {
-    if (!posts) return { counts: new Map<string, number>(), all: [] as Post[] }
-    // Facets show counts within the current non-subreddit filters.
+  const facetCountsMap = useMemo(() => {
+    if (!posts) return new Map<string, number>()
+    // Facet counts reflect the current non-subreddit filters.
     const base = applyFilters(
       posts,
       {
@@ -69,11 +77,10 @@ function App() {
         query: debouncedQuery,
         minScore: filters.minScore,
         archived: filters.archived,
-        sort: 'score-desc',
       },
       relevance,
     )
-    return { counts: facetCounts(base), all: base }
+    return facetCounts(base)
   }, [posts, debouncedQuery, filters.minScore, filters.archived, relevance])
 
   const terms = useMemo(
@@ -85,8 +92,7 @@ function App() {
     [debouncedQuery],
   )
 
-  const patch = (p: Partial<FilterState>) =>
-    setFilters((f) => ({ ...f, ...p }))
+  const patch = (p: Partial<FilterState>) => setFilters((f) => ({ ...f, ...p }))
 
   const toggleSubreddit = (sub: string) =>
     setFilters((f) => ({
@@ -96,16 +102,19 @@ function App() {
         : [...f.subreddits, sub],
     }))
 
-  if (error) return <p className="p-8 text-red-600">Error: {error}</p>
-  if (!posts || !index)
-    return <p className="p-8 text-stone-500">Loading 14,000+ comments…</p>
+  if (error)
+    return (
+      <p className="p-8 text-sm text-red-700 dark:text-red-400">
+        Could not load the archive: {error}
+      </p>
+    )
 
   return (
-    <div className="mx-auto flex max-w-6xl gap-8 px-4 py-6">
+    <div className="mx-auto flex max-w-6xl gap-10 px-4 py-6 sm:px-6">
       <aside className="hidden w-56 shrink-0 lg:block">
         <div className="sticky top-6">
           <FacetRail
-            counts={facetOptions.counts}
+            counts={facetCountsMap}
             selected={filters.subreddits}
             onToggle={toggleSubreddit}
             onReset={() => patch({ subreddits: [] })}
@@ -114,26 +123,48 @@ function App() {
       </aside>
 
       <main className="min-w-0 flex-1">
-        <header className="mb-4 space-y-3">
-          <div>
-            <h1 className="text-xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">
-              TheHeartOfTuxes
-            </h1>
-            <p className="text-xs text-stone-500 dark:text-stone-400">
-              A reader for {posts.length.toLocaleString()} Reddit comments on
-              Buddhism, meditation, Taoism, and the rest of a life.
-            </p>
+        <header className="mb-5 space-y-3.5">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h1 className="font-serif text-2xl font-medium tracking-tight text-stone-900 dark:text-stone-100">
+                TheHeartOfTuxes
+              </h1>
+              <p className="mt-1 max-w-[60ch] text-sm leading-relaxed text-stone-500 dark:text-stone-400">
+                Fourteen thousand Reddit comments on Buddhism, meditation,
+                Taoism, and the rest of a life. Search, filter, and read.
+              </p>
+            </div>
+            <ThemeToggle theme={theme} onToggle={toggle} />
           </div>
+
           <SearchBar
             value={filters.query}
             onChange={(query) => patch({ query })}
             resultCount={filtered.length}
           />
+
+          {/* Mobile facets: rail collapses above the feed below lg. */}
+          <details className="group lg:hidden">
+            <summary className="cursor-pointer list-none text-xs font-medium text-stone-500 underline-offset-2 hover:underline dark:text-stone-400">
+              Filter by subreddit
+              {filters.subreddits.length > 0 &&
+                ` (${filters.subreddits.length} selected)`}
+            </summary>
+            <div className="mt-3 rounded-lg border border-stone-200 p-3 dark:border-stone-800">
+              <FacetRail
+                counts={facetCountsMap}
+                selected={filters.subreddits}
+                onToggle={toggleSubreddit}
+                onReset={() => patch({ subreddits: [] })}
+              />
+            </div>
+          </details>
+
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Controls filters={filters} onChange={patch} />
             <StatsBar
-              total={posts.length}
-              posts={posts}
+              total={posts?.length ?? 0}
+              posts={posts ?? []}
               resultCount={
                 filters.query.trim() || filters.subreddits.length > 0
                   ? filtered.length
@@ -142,7 +173,12 @@ function App() {
             />
           </div>
         </header>
-        <Feed posts={filtered} terms={terms} />
+
+        {posts ? (
+          <Feed posts={filtered} terms={terms} />
+        ) : (
+          <FeedSkeleton />
+        )}
       </main>
     </div>
   )

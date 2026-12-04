@@ -1,8 +1,6 @@
-import type { Post } from '../lib/types'
-
 interface Props {
   total: number
-  posts: Post[]
+  posts: { subreddit: string; score: number }[]
   resultCount: number | null
 }
 
@@ -17,28 +15,28 @@ export function StatsBar({ total, posts, resultCount }: Props) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs text-stone-500 dark:text-stone-400">
       <span>
-        <strong className="text-stone-800 dark:text-stone-100">
+        <strong className="font-medium text-stone-800 dark:text-stone-100">
           {total.toLocaleString()}
         </strong>{' '}
         comments
       </span>
       <span>
-        <strong className="text-stone-800 dark:text-stone-100">
+        <strong className="font-medium text-stone-800 dark:text-stone-100">
           {subreddits}
         </strong>{' '}
         subreddits
       </span>
       {Number.isFinite(min) && (
         <span>
-          score{' '}
-          <strong className="text-stone-800 dark:text-stone-100">
-            {min}…{max}
+          scores{' '}
+          <strong className="font-medium text-stone-800 dark:text-stone-100">
+            {min} to {max}
           </strong>
         </span>
       )}
       {resultCount !== null && (
         <span>
-          <strong className="text-stone-800 dark:text-stone-100">
+          <strong className="font-medium text-stone-800 dark:text-stone-100">
             {resultCount.toLocaleString()}
           </strong>{' '}
           matching

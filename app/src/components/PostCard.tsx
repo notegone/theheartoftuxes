@@ -13,13 +13,7 @@ function Text({ text, terms }: { text: string; terms: string[] }) {
   return (
     <>
       {highlightMatches(text, terms).map((seg, i) =>
-        seg.match ? (
-          <mark key={i} className="rounded-sm bg-amber-200 px-0.5 text-inherit">
-            {seg.text}
-          </mark>
-        ) : (
-          <span key={i}>{seg.text}</span>
-        ),
+        seg.match ? <mark key={i}>{seg.text}</mark> : <span key={i}>{seg.text}</span>,
       )}
     </>
   )
@@ -28,51 +22,52 @@ function Text({ text, terms }: { text: string; terms: string[] }) {
 export function PostCard({ post, terms }: Props) {
   const [expanded, setExpanded] = useState(false)
   const isLong = post.text.length > COLLAPSED_CHARS
-  const shown = expanded || !isLong ? post.text : post.text.slice(0, COLLAPSED_CHARS) + '…'
+  const shown =
+    expanded || !isLong ? post.text : post.text.slice(0, COLLAPSED_CHARS) + '…'
 
   return (
-    <article className="flex h-full flex-col gap-1.5 border-b border-stone-200 px-4 py-3 dark:border-stone-800">
-      <header className="flex items-center gap-2 text-xs">
-        <span className="rounded-full bg-stone-200 px-2 py-0.5 font-medium text-stone-700 dark:bg-stone-800 dark:text-stone-300">
+    <article className="flex h-full flex-col gap-2 border-b border-stone-200/80 px-1 py-4 dark:border-stone-800/80">
+      <header className="flex items-center gap-2.5 text-xs">
+        <span className="rounded-full bg-accent-50 px-2.5 py-0.5 font-medium text-accent-700 dark:bg-accent-800/40 dark:text-accent-100">
           r/{post.subreddit || 'unknown'}
         </span>
         <span
-          className="tabular-nums text-stone-500 dark:text-stone-400"
+          className="tabular-nums text-stone-400 dark:text-stone-500"
           title={`${post.ups} ups / ${post.downs} downs`}
         >
-          ▲ {post.score}
+          {post.score} pts
         </span>
         {post.archived === 'TRUE' && (
-          <span className="text-stone-400 dark:text-stone-500">archived</span>
+          <span className="text-stone-400 dark:text-stone-600">archived</span>
         )}
         <a
           href={post.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="ml-auto text-stone-400 underline-offset-2 hover:text-stone-700 hover:underline dark:text-stone-500 dark:hover:text-stone-200"
+          className="ml-auto text-stone-400 underline-offset-2 transition-colors hover:text-accent-600 hover:underline dark:text-stone-500 dark:hover:text-accent-100"
         >
-          Reddit ↗
+          View on Reddit
         </a>
       </header>
       {post.text ? (
         <div
           className={
-            'text-sm leading-relaxed text-stone-800 dark:text-stone-200 ' +
-            (expanded
-              ? 'max-h-32 overflow-y-auto pr-1'
-              : 'line-clamp-4')
+            'font-serif text-[15px] leading-[1.65] text-stone-800 dark:text-stone-200 ' +
+            (expanded ? 'max-h-36 overflow-y-auto pr-2' : 'line-clamp-4')
           }
         >
           <Text text={shown} terms={terms} />
         </div>
       ) : (
-        <p className="text-sm italic text-stone-400">(no text)</p>
+        <p className="font-serif text-sm italic text-stone-400 dark:text-stone-500">
+          (no text)
+        </p>
       )}
       {isLong && (
         <button
           type="button"
           onClick={() => setExpanded((e) => !e)}
-          className="self-start text-xs font-medium text-stone-500 underline-offset-2 hover:underline dark:text-stone-400"
+          className="self-start text-xs font-medium text-accent-600 underline-offset-2 transition-colors hover:underline dark:text-accent-100"
         >
           {expanded ? 'Show less' : 'Read more'}
         </button>

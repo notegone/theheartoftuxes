@@ -11,9 +11,9 @@ export function SearchBar({ value, onChange, resultCount }: Props) {
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Search 14,000+ comments — e.g. “letting go”, “wu wei”, “discipline”"
+        placeholder='Search the archive. Try "letting go", "wu wei", or "discipline".'
         aria-label="Search comments"
-        className="w-full rounded-lg border border-stone-300 bg-white px-4 py-2.5 pr-20 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-500 focus:outline-none focus:ring-1 focus:ring-stone-500 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder:text-stone-500"
+        className="w-full rounded-lg border border-stone-300 bg-white px-4 py-2.5 pr-20 text-sm text-stone-900 shadow-xs placeholder:text-stone-400 focus:border-accent-600 focus:outline-none focus:ring-1 focus:ring-accent-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-accent-100 dark:focus:ring-accent-100"
       />
       <div className="absolute inset-y-0 right-3 flex items-center gap-2 text-xs text-stone-400">
         {value && resultCount !== null && (
@@ -24,7 +24,7 @@ export function SearchBar({ value, onChange, resultCount }: Props) {
             type="button"
             onClick={() => onChange('')}
             aria-label="Clear search"
-            className="rounded px-1 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
+            className="rounded px-1 text-stone-400 transition-colors hover:text-stone-700 dark:hover:text-stone-200"
           >
             ✕
           </button>

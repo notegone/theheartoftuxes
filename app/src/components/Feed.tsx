@@ -29,7 +29,7 @@ export function Feed({ posts, terms }: Props) {
     )
   }
   return (
-    <div className="h-[calc(100vh-10rem)]">
+    <div className="h-[calc(100dvh-14rem)]">
       <List
         rowCount={posts.length}
         rowHeight={ROW_HEIGHT}
