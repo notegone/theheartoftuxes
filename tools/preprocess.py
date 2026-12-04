@@ -12,7 +12,7 @@ csv.field_size_limit(10**9)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CSV_PATH = REPO_ROOT / "heartoftuxes.csv"
-OUT_PATH = REPO_ROOT / "app" / "public" / "data" / "posts.json"
+OUT_PATH = REPO_ROOT / "data" / "posts.json"
 
 
 class Post(TypedDict):
@@ -92,7 +92,7 @@ def main() -> None:
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(posts, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"wrote {len(posts)} posts to {OUT_PATH}")
+    print(f"wrote {len(posts)} posts to {OUT_PATH} (plaintext; run tools/encrypt-data.mjs to build the deploy bundle)")
 
 
 if __name__ == "__main__":

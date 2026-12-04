@@ -9,12 +9,12 @@ import {
 } from './lib/filters'
 import { useTheme } from './lib/useTheme'
 import { Feed } from './components/Feed'
-import { FeedSkeleton } from './components/FeedSkeleton'
 import { StatsBar } from './components/StatsBar'
 import { SearchBar } from './components/SearchBar'
 import { FacetRail } from './components/FacetRail'
 import { Controls } from './components/Controls'
 import { ThemeToggle } from './components/ThemeToggle'
+import { PasswordGate } from './components/PasswordGate'
 import type { Post } from './lib/types'
 
 function useDebounced<T>(value: T, delay: number): T {
@@ -28,15 +28,28 @@ function useDebounced<T>(value: T, delay: number): T {
 
 function App() {
   const [posts, setPosts] = useState<Post[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [unlocking, setUnlocking] = useState(false)
+  const [unlockError, setUnlockError] = useState<string | null>(null)
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS)
   const { theme, toggle } = useTheme()
 
-  useEffect(() => {
-    loadPosts()
-      .then(setPosts)
-      .catch((e: Error) => setError(e.message))
-  }, [])
+  const unlock = (password: string) => {
+    setUnlocking(true)
+    setUnlockError(null)
+    loadPosts(password)
+      .then((p) => {
+        setPosts(p)
+        setUnlocking(false)
+      })
+      .catch((e: Error) => {
+        setUnlocking(false)
+        setUnlockError(
+          e.message.includes('Failed to load')
+            ? e.message
+            : 'That password did not unlock the archive.',
+        )
+      })
+  }
 
   const debouncedQuery = useDebounced(filters.query, 250)
 
@@ -102,12 +115,8 @@ function App() {
         : [...f.subreddits, sub],
     }))
 
-  if (error)
-    return (
-      <p className="p-8 text-sm text-red-700 dark:text-red-400">
-        Could not load the archive: {error}
-      </p>
-    )
+  if (!posts)
+    return <PasswordGate onUnlock={unlock} error={unlockError} busy={unlocking} />
 
   return (
     <div className="mx-auto flex max-w-6xl gap-10 px-4 py-6 sm:px-6">
@@ -174,11 +183,7 @@ function App() {
           </div>
         </header>
 
-        {posts ? (
-          <Feed posts={filtered} terms={terms} />
-        ) : (
-          <FeedSkeleton />
-        )}
+        <Feed posts={filtered} terms={terms} />
       </main>
     </div>
   )
