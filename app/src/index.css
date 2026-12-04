@@ -57,6 +57,76 @@ html.dark ::selection {
   color: #eceae5;
 }
 
+/* Rendered comment markdown (markdown-it + DOMPurify output). */
+.comment-body > :first-child {
+  margin-top: 0;
+}
+.comment-body > :last-child {
+  margin-bottom: 0;
+}
+.comment-body p,
+.comment-body ul,
+.comment-body ol,
+.comment-body blockquote {
+  margin: 0.55em 0;
+}
+.comment-body ul,
+.comment-body ol {
+  padding-left: 1.4em;
+}
+.comment-body ul {
+  list-style: disc;
+}
+.comment-body ol {
+  list-style: decimal;
+}
+.comment-body li + li {
+  margin-top: 0.2em;
+}
+.comment-body blockquote {
+  border-left: 2px solid var(--color-accent-600);
+  padding-left: 0.9em;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+}
+html.dark .comment-body blockquote {
+  border-left-color: var(--color-accent-100);
+}
+.comment-body blockquote p {
+  margin: 0.3em 0;
+}
+.comment-body a {
+  color: var(--color-accent-600);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+html.dark .comment-body a {
+  color: var(--color-accent-100);
+}
+.comment-body code {
+  font-size: 0.88em;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  border-radius: 3px;
+  padding: 0.1em 0.3em;
+}
+.comment-body pre {
+  overflow-x: auto;
+  margin: 0.55em 0;
+}
+.comment-body h1,
+.comment-body h2,
+.comment-body h3,
+.comment-body h4 {
+  font-size: 1em;
+  font-weight: 600;
+  margin: 0.8em 0 0.3em;
+}
+.comment-body hr {
+  border: none;
+  border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  margin: 0.9em 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

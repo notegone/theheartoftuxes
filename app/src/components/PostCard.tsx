@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { highlightMatches } from '../lib/highlight'
+import { useMemo, useState } from 'react'
+import { renderCommentHtml } from '../lib/markdown'
 import type { Post } from '../lib/types'
 
 // Most comments are shorter than this; only the longest few need "Read more".
@@ -10,21 +10,21 @@ interface Props {
   terms: string[]
 }
 
-function Text({ text, terms }: { text: string; terms: string[] }) {
-  return (
-    <>
-      {highlightMatches(text, terms).map((seg, i) =>
-        seg.match ? <mark key={i}>{seg.text}</mark> : <span key={i}>{seg.text}</span>,
-      )}
-    </>
-  )
-}
-
 export function PostCard({ post, terms }: Props) {
   const [expanded, setExpanded] = useState(false)
   const isLong = post.text.length > PREVIEW_CHARS
-  const shown =
-    expanded || !isLong ? post.text : post.text.slice(0, PREVIEW_CHARS) + '…'
+
+  // Cut long previews at a word boundary so markdown tokens stay intact.
+  const shown = useMemo(() => {
+    if (!isLong || expanded) return post.text
+    const cut = post.text.slice(0, PREVIEW_CHARS)
+    const lastBreak = cut.lastIndexOf('\n\n')
+    const lastSpace = cut.lastIndexOf(' ')
+    const boundary = Math.max(lastBreak, lastSpace)
+    return (boundary > PREVIEW_CHARS / 2 ? cut.slice(0, boundary) : cut) + '…'
+  }, [post.text, isLong, expanded])
+
+  const html = useMemo(() => renderCommentHtml(shown, terms), [shown, terms])
 
   return (
     <article className="flex flex-col gap-2 border-b border-stone-200/80 px-1 py-4 dark:border-stone-800/80">
@@ -51,9 +51,10 @@ export function PostCard({ post, terms }: Props) {
         </a>
       </header>
       {post.text ? (
-        <div className="font-serif text-[15px] leading-[1.65] whitespace-pre-line text-stone-800 dark:text-stone-200">
-          <Text text={shown} terms={terms} />
-        </div>
+        <div
+          className="comment-body font-serif text-[15px] leading-[1.65] text-stone-800 dark:text-stone-200"
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
       ) : (
         <p className="font-serif text-sm italic text-stone-400 dark:text-stone-500">
           (no text)
