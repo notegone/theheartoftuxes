@@ -1,8 +1,6 @@
-import { List, type RowComponentProps } from 'react-window'
+import { List, useDynamicRowHeight, type RowComponentProps } from 'react-window'
 import { PostCard } from './PostCard'
 import type { Post } from '../lib/types'
-
-const ROW_HEIGHT = 160
 
 interface Props {
   posts: Post[]
@@ -11,16 +9,31 @@ interface Props {
 
 type RowProps = { posts: Post[]; terms: string[] }
 
-function Row({ index, style, posts, terms }: RowComponentProps & RowProps) {
+// Rough content-height estimate so the initial scroll position is close:
+// ~90 chars per line at 15px Newsreader in a ~700px column, ~25px per line,
+// plus header, padding, and button chrome.
+function estimateHeight(post: Post): number {
+  const shown = Math.min(post.text.length, 1400) || 1
+  const lines = Math.ceil(shown / 90)
+  return 70 + lines * 25
+}
+
+function Row({ index, style, ariaAttributes, posts, terms }: RowComponentProps & RowProps) {
   const post = posts[index]
   return (
-    <div style={style} role="listitem">
+    <div style={style} {...ariaAttributes}>
       <PostCard post={post} terms={terms} />
     </div>
   )
 }
 
 export function Feed({ posts, terms }: Props) {
+  const rowHeights = useDynamicRowHeight({
+    defaultRowHeight: 180,
+    initialRowHeights: posts.map(estimateHeight),
+    key: `${posts.length}:${posts[0]?.id ?? ''}`,
+  })
+
   if (posts.length === 0) {
     return (
       <p className="p-8 text-center text-stone-500 dark:text-stone-400">
@@ -28,16 +41,17 @@ export function Feed({ posts, terms }: Props) {
       </p>
     )
   }
+
   return (
-    <div className="h-[calc(100dvh-14rem)]">
-      <List
-        rowCount={posts.length}
-        rowHeight={ROW_HEIGHT}
-        rowComponent={Row}
-        rowProps={{ posts, terms }}
-        overscanCount={5}
-        className="h-full"
-      />
-    </div>
+    <List
+      rowCount={posts.length}
+      rowHeight={rowHeights}
+      rowComponent={Row}
+      rowProps={{ posts, terms }}
+      rowKey={(index) => posts[index].id}
+      overscanCount={5}
+      defaultHeight={600}
+      className="h-[calc(100dvh-14rem)]"
+    />
   )
 }

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { highlightMatches } from '../lib/highlight'
 import type { Post } from '../lib/types'
 
-const COLLAPSED_CHARS = 280
+// Most comments are shorter than this; only the longest few need "Read more".
+const PREVIEW_CHARS = 1400
 
 interface Props {
   post: Post
@@ -21,12 +22,12 @@ function Text({ text, terms }: { text: string; terms: string[] }) {
 
 export function PostCard({ post, terms }: Props) {
   const [expanded, setExpanded] = useState(false)
-  const isLong = post.text.length > COLLAPSED_CHARS
+  const isLong = post.text.length > PREVIEW_CHARS
   const shown =
-    expanded || !isLong ? post.text : post.text.slice(0, COLLAPSED_CHARS) + '…'
+    expanded || !isLong ? post.text : post.text.slice(0, PREVIEW_CHARS) + '…'
 
   return (
-    <article className="flex h-full flex-col gap-2 border-b border-stone-200/80 px-1 py-4 dark:border-stone-800/80">
+    <article className="flex flex-col gap-2 border-b border-stone-200/80 px-1 py-4 dark:border-stone-800/80">
       <header className="flex items-center gap-2.5 text-xs">
         <span className="rounded-full bg-accent-50 px-2.5 py-0.5 font-medium text-accent-700 dark:bg-accent-800/40 dark:text-accent-100">
           r/{post.subreddit || 'unknown'}
@@ -50,12 +51,7 @@ export function PostCard({ post, terms }: Props) {
         </a>
       </header>
       {post.text ? (
-        <div
-          className={
-            'font-serif text-[15px] leading-[1.65] text-stone-800 dark:text-stone-200 ' +
-            (expanded ? 'max-h-36 overflow-y-auto pr-2' : 'line-clamp-4')
-          }
-        >
+        <div className="font-serif text-[15px] leading-[1.65] whitespace-pre-line text-stone-800 dark:text-stone-200">
           <Text text={shown} terms={terms} />
         </div>
       ) : (
