@@ -41,14 +41,6 @@ export function PostCard({ post, terms }: Props) {
         {post.archived === 'TRUE' && (
           <span className="text-stone-400 dark:text-stone-600">archived</span>
         )}
-        <a
-          href={post.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="ml-auto text-stone-400 underline-offset-2 transition-colors hover:text-accent-600 hover:underline dark:text-stone-500 dark:hover:text-accent-100"
-        >
-          View on Reddit
-        </a>
       </header>
       {post.text ? (
         <div
