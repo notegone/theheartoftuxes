@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { loadPosts } from './lib/data'
-import { buildIndex, searchPosts } from './lib/search'
+import { buildIndex } from './lib/search'
+import { applyFilters, DEFAULT_FILTERS } from './lib/filters'
+import { Feed } from './components/Feed'
+import { StatsBar } from './components/StatsBar'
 import type { Post } from './lib/types'
 
 function App() {
@@ -13,20 +16,22 @@ function App() {
       .catch((e: Error) => setError(e.message))
   }, [])
 
-  if (error) return <p className="p-8 text-red-600">Error: {error}</p>
-  if (!posts) return <p className="p-8">Loading…</p>
+  const index = useMemo(() => (posts ? buildIndex(posts) : null), [posts])
+  const filtered = useMemo(
+    () => (posts ? applyFilters(posts, DEFAULT_FILTERS, null) : []),
+    [posts],
+  )
 
-  const index = buildIndex(posts)
-  const sample = searchPosts(index, 'letting go')
+  if (error) return <p className="p-8 text-red-600">Error: {error}</p>
+  if (!posts || !index) return <p className="p-8">Loading…</p>
 
   return (
-    <main className="p-8">
-      <h1 className="text-2xl font-bold">TheHeartOfTuxes browser</h1>
-      <p>{posts.length.toLocaleString()} comments loaded.</p>
-      <p>
-        Search smoke test — “letting go”: {sample.length} results, first:{' '}
-        {sample[0]?.id ?? 'none'}
-      </p>
+    <main className="mx-auto max-w-3xl px-4 py-6">
+      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">
+        TheHeartOfTuxes
+      </h1>
+      <StatsBar total={posts.length} posts={posts} resultCount={null} />
+      <Feed posts={filtered} terms={[]} />
     </main>
   )
 }
