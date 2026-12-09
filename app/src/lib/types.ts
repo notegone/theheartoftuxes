@@ -7,4 +7,5 @@ export interface Post {
   ups: number
   downs: number
   archived: string
+  wisdom: number
 }

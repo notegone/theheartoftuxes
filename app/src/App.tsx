@@ -89,12 +89,13 @@ function App() {
         ...DEFAULT_FILTERS,
         query: debouncedQuery,
         minScore: filters.minScore,
+        minWisdom: filters.minWisdom,
         archived: filters.archived,
       },
       relevance,
     )
     return facetCounts(base)
-  }, [posts, debouncedQuery, filters.minScore, filters.archived, relevance])
+  }, [posts, debouncedQuery, filters.minScore, filters.minWisdom, filters.archived, relevance])
 
   const terms = useMemo(
     () =>
@@ -175,7 +176,10 @@ function App() {
               total={posts?.length ?? 0}
               posts={posts ?? []}
               resultCount={
-                filters.query.trim() || filters.subreddits.length > 0
+                filters.query.trim() ||
+                filters.subreddits.length > 0 ||
+                filters.minWisdom !== null ||
+                filters.minScore !== null
                   ? filtered.length
                   : null
               }

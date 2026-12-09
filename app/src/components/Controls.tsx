@@ -9,6 +9,7 @@ const SORT_LABELS: Record<SortMode, string> = {
   'score-desc': 'Score, high to low',
   'score-asc': 'Score, low to high',
   relevance: 'Relevance',
+  'wisdom-desc': 'Insight rating',
   'length-desc': 'Longest first',
 }
 
@@ -42,6 +43,24 @@ export function Controls({ filters, onChange }: Props) {
           onChange={(e) =>
             onChange({
               minScore: e.target.value === '' ? null : Number(e.target.value),
+            })
+          }
+          className={`w-16 ${selectClass}`}
+        />
+      </label>
+
+      <label className="flex items-center gap-1.5">
+        Min insight
+        <input
+          type="number"
+          min={0}
+          max={100}
+          value={filters.minWisdom ?? ''}
+          placeholder="any"
+          onChange={(e) =>
+            onChange({
+              minWisdom:
+                e.target.value === '' ? null : Number(e.target.value),
             })
           }
           className={`w-16 ${selectClass}`}

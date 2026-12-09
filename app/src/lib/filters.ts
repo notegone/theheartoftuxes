@@ -6,11 +6,13 @@ export type SortMode =
   | 'score-asc'
   | 'relevance'
   | 'length-desc'
+  | 'wisdom-desc'
 
 export interface FilterState {
   query: string
   subreddits: string[]
   minScore: number | null
+  minWisdom: number | null
   archived: ArchivedFilter
   sort: SortMode
 }
@@ -19,6 +21,7 @@ export const DEFAULT_FILTERS: FilterState = {
   query: '',
   subreddits: [],
   minScore: null,
+  minWisdom: null,
   archived: 'any',
   sort: 'score-desc',
 }
@@ -40,6 +43,11 @@ export function applyFilters(
     result = result.filter((p) => p.score >= min)
   }
 
+  if (filters.minWisdom !== null) {
+    const min = filters.minWisdom
+    result = result.filter((p) => (p.wisdom ?? 0) >= min)
+  }
+
   if (filters.archived === 'yes') {
     result = result.filter((p) => p.archived === 'TRUE')
   } else if (filters.archived === 'no') {
@@ -56,6 +64,9 @@ export function applyFilters(
       break
     case 'length-desc':
       sorted.sort((a, b) => b.text.length - a.text.length)
+      break
+    case 'wisdom-desc':
+      sorted.sort((a, b) => (b.wisdom ?? 0) - (a.wisdom ?? 0))
       break
     case 'relevance': {
       if (relevance) {

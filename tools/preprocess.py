@@ -8,6 +8,8 @@ import sys
 from pathlib import Path
 from typing import TypedDict
 
+from wisdom import score_text
+
 csv.field_size_limit(10**9)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -24,6 +26,7 @@ class Post(TypedDict):
     ups: int
     downs: int
     archived: str
+    wisdom: int
 
 
 def _to_int(value: str) -> int:
@@ -43,6 +46,7 @@ def parse_row(row: dict) -> Post:
         "ups": _to_int(row.get("ups")),
         "downs": _to_int(row.get("downs")),
         "archived": row.get("archived") or "",
+        "wisdom": score_text(row["post"]),
     }
 
 

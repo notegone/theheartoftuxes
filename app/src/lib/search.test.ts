@@ -12,6 +12,7 @@ const posts: Post[] = [
     ups: 43,
     downs: 1,
     archived: 'TRUE',
+    wisdom: 55,
   },
   {
     id: 't1_b',
@@ -22,6 +23,7 @@ const posts: Post[] = [
     ups: 10,
     downs: 0,
     archived: '',
+    wisdom: 20,
   },
 ]
 

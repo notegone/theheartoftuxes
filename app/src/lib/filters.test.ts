@@ -16,6 +16,7 @@ function post(over: Partial<Post> & { id: string }): Post {
     ups: 0,
     downs: 0,
     archived: '',
+    wisdom: 0,
     ...over,
   }
 }
@@ -104,6 +105,25 @@ describe('applyFilters', () => {
       applyFilters(posts, f({ sort: 'relevance' }), null).length,
     ).toBe(4)
   })
+
+  it('filters by minWisdom inclusively and sorts by wisdom descending', () => {
+    const withWis = [
+      post({ id: 'a' }),
+      post({ id: 'b' }),
+      post({ id: 'c' }),
+    ];
+    withWis[0].wisdom = 80;
+    withWis[1].wisdom = 10;
+    withWis[2].wisdom = 55;
+    expect(
+      applyFilters(withWis, f({ sort: 'wisdom-desc' }), null).map((p) => p.id),
+    ).toEqual(['a', 'c', 'b']);
+    expect(
+      applyFilters(withWis, f({ minWisdom: 50, sort: 'wisdom-desc' }), null).map(
+        (p) => p.id,
+      ),
+    ).toEqual(['a', 'c']);
+  });
 
   it('keeps empty-text posts (never crashes)', () => {
     const r = applyFilters(posts, f({ minScore: -100 }), null)

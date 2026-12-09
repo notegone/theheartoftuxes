@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from preprocess import parse_row, preprocess
+from wisdom import score_text
 
 HEADER = "post,author,subreddit,score,downs,ups,name,archived"
 
@@ -36,6 +37,7 @@ class ParseRowTest(unittest.TestCase):
             "ups": 43,
             "downs": 1,
             "archived": "TRUE",
+            "wisdom": score_text("some text"),
         }
 
     def test_coerces_numeric_strings_to_int(self):

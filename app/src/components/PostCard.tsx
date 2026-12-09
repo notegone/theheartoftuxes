@@ -38,6 +38,14 @@ export function PostCard({ post, terms }: Props) {
         >
           {post.score} pts
         </span>
+        {post.wisdom >= 60 && (
+          <span
+            className="rounded-full border border-accent-600/40 px-2 py-0.5 font-medium tabular-nums text-accent-700 dark:border-accent-100/40 dark:text-accent-100"
+            title="Insight rating (rubric score 0-100)"
+          >
+            insight {post.wisdom}
+          </span>
+        )}
         {post.archived === 'TRUE' && (
           <span className="text-stone-400 dark:text-stone-600">archived</span>
         )}
